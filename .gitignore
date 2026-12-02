@@ -1,0 +1,9 @@
+ui/node_modules/
+build*/
+dependencies/
+companion/.venv/
+companion/library_data/
+**/__pycache__/
+*.user
+.vscode/ipch/
+# ui/packaged is deliberately kept: the compiled single-file React resource is included.

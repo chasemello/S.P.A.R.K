@@ -1,0 +1,42 @@
+"""SPARK: experimental four-bar natural-minor melody generator.
+Uses Image-Line's documented flpianoroll API. Not tested inside FL Studio.
+Install in your FL user-data Settings/Scripts/Piano roll folder.
+Run from Piano Roll > Tools > Scripts. Requires Piano Roll scripting support.
+This generates notes only: choose an instrument and set project tempo yourself.
+Existing notes are preserved unless Replace existing notes is enabled.
+"""
+import random
+import flpianoroll as flp
+
+
+def createDialog():
+    form = flp.ScriptDialog('SPARK', 'Four bars in natural minor. Choose melody OR bass for the active instrument. Seed changes the variation. Save your project before use.')
+    form.addInputCombo('Key', ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], 9)
+    form.addInputCombo('Part', ['Melody', 'Bass'], 0)
+    form.addInputKnobInt('Density percent', 65, 10, 100)
+    form.addInputKnobInt('Seed', 1, 0, 9999)
+    form.addInputCheckbox('Replace existing notes', False)
+    return form
+
+
+def apply(form):
+    rng = random.Random(int(form.getInputValue('Seed')))
+    root = int(form.getInputValue('Key'))
+    bass = int(form.getInputValue('Part')) == 1
+    density = float(form.getInputValue('Density percent')) / 100
+    if form.getInputValue('Replace existing notes'):
+        flp.score.clearNotes(True)
+    ppq = flp.score.PPQ
+    for bar, (offset, intervals) in enumerate([(0, [0, 3, 7]), (8, [0, 4, 7]), (3, [0, 4, 7]), (10, [0, 4, 7])]):
+        pc = (root + offset) % 12
+        steps = [0, 8, 14] if bass else [0, 3, 6, 8, 11, 14]
+        for step in steps:
+            if not bass and step != 0 and rng.random() > density:
+                continue
+            note = flp.Note()
+            note.number = (36 if bass else 60) + pc + (0 if bass else rng.choice(intervals))
+            note.time = round((bar * 16 + step) * ppq / 4)
+            length = min(16-step, 6 if bass else rng.choice([1, 2, 2, 3, 4]))
+            note.length = max(1, round(length * ppq / 4))
+            note.velocity = 0.9 if bass else rng.uniform(0.65, 0.95)
+            flp.score.addNote(note)
