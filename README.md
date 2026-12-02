@@ -1,181 +1,252 @@
-# SPARK · React + JUCE VST3 source project
+<div align="center">
 
-**Milestone 01 / v0.3.1** — a React interface embedded in a native JUCE instrument, targeting **Windows x64 / FL Studio**.
+# SPARK
 
-This ZIP is **source code and build tools, not a compiled Windows plugin or installer**. VS Code edits the code; Microsoft C++ tools compile it. The browser preview is for interface development only. Windows WebView2 embedding and FL Studio hosting still need testing on your PC.
+### Sampling · Progressions · Analysis · Rhythm · Kits
 
-## New to the setup?
+**One sound. Endless ideas.**
 
-Start with **START-HERE.md**. Run **CHECK-SETUP.bat** for a read-only tool report, then get the React preview working before attempting the native build. The working name is SPARK: Sampling, Progressions, Analysis, Rhythm and Kits. No name/trademark clearance is claimed.
+A beat-making instrument built with **React + JUCE**, targeting **Windows x64 and FL Studio**.
 
-## Start here: build it on Windows
+**VST3 & Standalone · MIDI Export · Experimental / v0.3.1**
 
-### 1. Install prerequisites
+</div>
 
-- **VS Code** (your editor).
-- **Node.js 22 LTS** and npm. Node 20.19+ also works with the pinned Vite 6 frontend.
-- **Git for Windows**, on PATH.
-- **Visual Studio 2022 Build Tools**, with **Desktop development with C++**, **MSVC v143 x64/x86 tools**, and a **Windows 10 or 11 SDK**. You do not need to use the Visual Studio editor.
-- **CMake 3.24+**, on PATH. CMake must know your chosen compiler; a current release is recommended.
-- **Microsoft Edge WebView2 Evergreen Runtime (x64)**, required at plugin runtime. The SDK downloaded by the build script does NOT replace this runtime.
+---
 
-Reopen VS Code after installing tools so its terminal sees PATH changes. Build in a writable folder such as `Documents\SPARK Source`, not Program Files. Allow several GB of free disk space for compiler/JUCE dependencies. Internet is required for the first build.
+## What is SPARK?
 
-Read the licensing notes below before fetching/building JUCE.
+SPARK is a developing music-production tool for turning ideas into editable patterns. Generate melodies, chord progressions, bass and drums, shape a four-bar loop, and export MIDI to continue producing in FL Studio.
 
-### 2. Open and build
+The interface is written in React. In the native application, JUCE embeds that interface and renders audio in C++—the plugin is not just a browser tab playing sound.
 
-1. Extract the full project ZIP.
-2. Open **Spark.code-workspace** in VS Code. Accept workspace trust only after reviewing the project/scripts.
-3. Run **Terminal → Run Build Task → Build Windows VST3** (Ctrl+Shift+B).
+A separate Python companion provides sample discovery, chopping and experimental song analysis. Those tools are included in the source project, but are **not yet embedded in the VST3**.
 
-Or double-click **BUILD-WINDOWS.bat**, or run this in a PowerShell terminal from the project root:
+## Current status
+
+| Area | Status |
+| --- | --- |
+| React interface and browser preview | Working; preview playback confirmed by the developer |
+| Windows x64 VST3 build | Successfully compiled on the developer's PC |
+| Windows standalone build | Successfully compiled |
+| Native engine tests | Passed in the reported Windows build |
+| FL Studio plugin loading and playback | Not yet confirmed; runtime troubleshooting is ongoing |
+| Sample discovery and analysis | Separate, experimental Python companion |
+
+**This repository contains source code and build scripts, not a ready-to-install Windows plugin release.** Successful compilation does not guarantee compatibility with every host or system.
+
+## Features
+
+### Beat studio
+
+- Seeded, repeatable four-bar pattern generation.
+- Melody, 808 bass, chord and drum lanes.
+- Three minor-key progression presets with all 12 root keys.
+- Melody density, octave and variation-seed controls.
+- Clickable chord pads for auditioning.
+- Piano-roll editing: add, move, resize and delete notes.
+- Multi-track MIDI export and pattern JSON save/load.
+
+### Native instrument
+
+- Windows x64 **VST3** and **Standalone** build targets.
+- Embedded React interface using **WebView2** on Windows.
+- Basic C++ synth voices and synthesized percussion.
+- Incoming MIDI note support.
+- Internal loop preview and optional host transport/BPM following.
+- Host-automatable Output and Tone parameters.
+- Pattern and settings persistence through host project state.
+
+Native runtime features still need verification in FL Studio. Browser preview audio is a simplified implementation and does not prove that native host playback works.
+
+### Sample companion
+
+- Search supported Reddit communities for sample posts, with manual-search fallback when anonymous access is blocked.
+- Review and download supported direct HTTPS audio/archive files with permission confirmation.
+- Import local audio and select waveform regions for chopping.
+- Estimate tempo, key, major/minor chords, a single-pitch melody and drum patterns.
+- Export approximate MIDI, analysis JSON and mono 22.05 kHz WAV chops.
+
+The companion does **not** recover a song's original MIDI, perform source separation, automatically extract packs, or download YouTube URLs. Full-mix analysis can be inaccurate. Use recordings and samples you have permission to use.
+
+## Quick start: React preview
+
+This is the quickest way to work on the interface. It runs in a browser, **not inside FL Studio**.
+
+### Requirements
+
+- [Node.js](https://nodejs.org/) 22 or newer is recommended for this setup.
+- npm, included with Node.js.
+- Git to clone the repository.
+
+```powershell
+git clone https://github.com/chasemello/S.P.A.R.K.git
+cd S.P.A.R.K
+cd ui
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open **http://localhost:5173**, then try **Generate all parts** and **Preview loop**. Keep the terminal open. Press **Ctrl+C** to stop it.
+
+On macOS/Linux, use `npm` instead of `npm.cmd`; this does not imply native plugin builds are verified on those platforms.
+
+Alternatively, on Windows, review and run **PREVIEW-SPARK.bat** from the project root. Open **Spark.code-workspace** to edit the project in VS Code.
+
+## Build the Windows plugin
+
+### Prerequisites
+
+- Git for Windows, available on PATH.
+- Node.js and npm.
+- **CMake 3.24+**, available on PATH.
+- **Visual Studio 2022 Build Tools**, including:
+  - Desktop development with C++.
+  - MSVC v143 x64/x86 build tools.
+  - A Windows 10 or Windows 11 SDK.
+- **Microsoft Edge WebView2 Evergreen Runtime, x64**.
+
+VS Code is the editor; Visual Studio Build Tools supplies the compiler. Python is not required for the core instrument.
+
+Review the JUCE licensing requirements below before building. Run **CHECK-SETUP.bat** for a read-only prerequisite check. Reopen VS Code after installing tools so it sees updated PATH settings.
+
+### Build command
+
+From the project root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1
 ```
 
-This sets execution-policy behavior only for that PowerShell process; it does not change the machine policy. Review scripts before executing them and follow your organization's policy if scripts are blocked.
+Or review and run **BUILD-WINDOWS.bat**, or use **Ctrl+Shift+B → Build Windows VST3** in the supplied VS Code workspace.
 
-The script:
-- Runs `npm ci`, frontend tests and the production React build.
-- Downloads the pinned **Microsoft.Web.WebView2 1.0.3485.44 SDK** from NuGet into `dependencies/`.
-- Configures CMake with **Visual Studio 17 2022 / x64** and fetches **JUCE 9.0.6**.
-- Builds VST3, Standalone and the native engine test, then runs CTest.
-- Does **not** install the plugin, request admin rights, start Python or change your FL configuration.
+The script installs locked npm dependencies, runs frontend tests, builds the interface, downloads the pinned WebView2 SDK, fetches JUCE 9.0.6, builds the native targets and runs the engine test. It does not automatically install the plugin into FL Studio.
 
-Parallel compilation defaults to two jobs to avoid RAM exhaustion. On a low-memory machine:
+The first build needs internet access and can take a long time. **Stop the Vite preview before building**: `npm ci` may fail if a running preview has locked `esbuild.exe`. A local project folder outside OneDrive is recommended to reduce file-locking and sync conflicts.
+
+For a lower-memory machine:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Jobs 1
 ```
 
-### 3. Find the output
+### Build outputs
 
 ```text
 build/Spark_artefacts/Release/VST3/SPARK.vst3/
 build/Spark_artefacts/Release/Standalone/SPARK.exe
 ```
 
-The `.vst3` is a **bundle directory**. Keep the whole directory, including Contents/Resources, together. Do not pick or rename only the DLL inside it. The Linux check artifact is deliberately not included in the ZIP and is not usable in Windows FL Studio.
+The outer **SPARK.vst3 is a bundle directory**. Keep its entire contents together; do not copy only the binary inside `Contents`.
 
-### 4. Load it in FL Studio
+## Try SPARK in FL Studio
 
-1. Close any running instance of the old SPARK plugin before rebuilding or copying it.
-2. Copy the complete `SPARK.vst3` bundle to the standard Windows VST3 folder:
-   `C:\Program Files\Common Files\VST3\SPARK.vst3`.
-   Windows may ask for administrator permission to copy there; do the copy yourself. Alternatively, if your FL version supports a custom VST3 search location, add the containing build `VST3` folder to Plugin Manager instead.
-3. In FL Studio, open **Options → Manage plugins**, then **Find installed plugins**.
-4. Load **SPARK** as a generator/instrument. Use low monitoring volume for the first test.
-5. Click **Preview loop** for internal playback through FL's audio engine. Stop preview, enable **Follow FL transport**, then press FL's Play button for host-clock playback.
-6. Play notes from your MIDI keyboard or FL Piano Roll to test incoming MIDI.
-7. Save and reopen an FL project to check pattern and parameter recall. Verify that the plugin really opens embedded in FL, not in a separate browser tab.
+1. Test `SPARK.exe` first at low monitoring volume. Check that the interface opens and Preview loop produces audio.
+2. Close SPARK/FL Studio instances before replacing a built plugin.
+3. Copy the complete `SPARK.vst3` bundle to:
+   ```text
+   C:\Program Files\Common Files\VST3\SPARK.vst3
+   ```
+   Windows may request permission for this manual copy.
+4. In FL Studio, open **Options → Manage plugins → Find installed plugins**.
+5. Locate SPARK and load it as an instrument.
+6. Test internal preview, incoming MIDI, host transport and project save/reopen.
 
-If FL reports a failed plugin scan, first build/run the Standalone for diagnostics, check the FIRST compiler/runtime error and confirm you are using 64-bit FL Studio and the WebView2 x64 runtime.
+**FL Studio loading is not yet confirmed.** If it fails, record the exact error, FL Studio version and whether the standalone opens. A successful build or plugin-list entry is not proof that the editor/audio is working.
 
-## What this milestone implements
+For other locations and troubleshooting, see [Windows first run](docs/WINDOWS_FIRST_RUN.md) and the [detailed build guide](docs/BUILD-GUIDE.md).
 
-### React studio
-- Seeded four-bar trap patterns: melody, 808 bass, chord triads and a basic drum lane.
-- Three minor-key progression presets, all 12 roots, octave and density controls.
-- Chord pads for auditioning.
-- Click to add notes; drag notes to move time/pitch; drag their right edge to resize; double-click or focus + Delete to remove.
-- Native/browser connection indicator that does not pretend a browser preview is inside FL.
-- MIDI export, pattern JSON save/load, native output/tone controls.
+## Run the sample companion
 
-### Native instrument
-- JUCE C++ VST3 and Standalone targets with an embedded, offline React page.
-- Windows WebView2 backend; no external development server required in the built plugin.
-- Fixed-capacity, framework-independent synth core with basic keys, sine bass and synthesized drums.
-- Audio rendered in C++, not by the WebView's audio engine.
-- Incoming MIDI, stereo/mono output, 4/4 four-bar looping and optional host transport/BPM following.
-- Independent preview uses pattern BPM. Host following uses the host BPM; exported MIDI embeds the pattern BPM, so match it before exporting if you need the same tempo.
-- Host-automatable Output and Tone parameters, pattern/setting persistence through the host state, native Save MIDI dialog.
-- Fixed-size pattern/audition queues. The core render loop does not allocate or take locks. UI/state serialization and dialogs are off the audio thread.
+On Windows:
 
-### Included companion (still separate)
+1. Install Python 3.10+ with the Python launcher.
+2. Review and run `companion/SETUP-WINDOWS.bat` once.
+3. Run `companion/START-WINDOWS.bat`.
+4. Open **http://localhost:8001/sample-lab.html**.
 
-The existing Python sample helper is in **companion/**. Its Reddit search/direct downloads, WAV chopping and approximate audio-to-MIDI tools are preserved.
+The instrument's Sample Lab button opens this helper in an **external browser**. There is no automatic companion-to-plugin sample or note transfer yet. Export MIDI and import it into FL Studio manually.
 
-Run `companion/SETUP-WINDOWS.bat` once and `companion/START-WINDOWS.bat` when needed. The plugin's Sample Lab page opens it in the **external default browser** at `http://127.0.0.1:8001/sample-lab.html`. **Those tools are not embedded in the plugin yet, and there is no direct audio/notes transfer into the new instrument.** Import its MIDI into FL Studio manually.
+Read the [companion README](companion/README.md) for detailed permissions, privacy, codec and analysis limitations. Processing occurs on the machine hosting that helper; on a local installation, that is your PC.
 
-Reddit blocked anonymous search in our earlier environment tests, so manual-search fallback is provided. Only permitted direct audio/archive downloads are supported. No paid-pack leaks, login bypasses, DRM circumvention or YouTube URL downloader. Import local audio you are allowed to use. Audio analysis is heuristic, not original-MIDI recovery. See `companion/README.md` for its limitations and setup.
+## Tests
 
-## Develop the React interface in VS Code
+Frontend generator and MIDI tests:
 
 ```powershell
 cd ui
-npm ci
-npm run dev
+npm.cmd test
+npm.cmd run build
 ```
 
-Open `http://localhost:5173`. This uses a clearly labeled browser fallback, not the JUCE engine. Browser sound is a simple Web Audio stand-in; it does not exactly match native sound, host automation or transport. Tone is a native-engine parameter; its browser fallback does not model the native harmonic change.
+Framework-independent C++ engine tests, from the project root:
 
-The frontend dev server binds to all network interfaces for hosted-preview support. Use `npm run dev -- --host 127.0.0.1` if you only want local access on your own PC. Native builds do not serve this dev port.
-
-Changes to the interface do **not** hot-reload into an already compiled VST. Run `npm run build`, then rebuild the native target to re-embed `ui/packaged/index.html`. This initial shell deliberately has no native dev-server loading mode.
-
-React tests:
-
-```text
-cd ui
-npm test
-npm run build
-```
-
-Core-only tests, without downloading JUCE or building a WebView:
-
-```text
+```powershell
 cmake -S . -B build-core -DSPARK_ENGINE_TESTS_ONLY=ON
 cmake --build build-core --config Release
 ctest --test-dir build-core -C Release --output-on-failure
 ```
 
-### Manual native build, after frontend and WebView2 SDK setup
+Python companion tests, after installing its dependencies:
 
 ```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DJUCE_WEBVIEW2_PACKAGE_LOCATION="C:/path/to/spark-vst/dependencies"
-cmake --build build --config Release --target Spark_VST3 Spark_Standalone --parallel 2
+cd companion
+python -m unittest -v test_spark.py
 ```
 
-`JUCE_WEBVIEW2_PACKAGE_LOCATION` points at the directory CONTAINING `Microsoft.Web.WebView2.1.0.3485.44`, not its include folder. The build script creates this layout for you. An optional `-DSPARK_JUCE_PATH=C:/path/to/JUCE` can use an existing JUCE **9.0.6** checkout instead of FetchContent.
+The Windows build script also runs the native engine test. See the [validation record](docs/VALIDATION.md) for the history of checks and their limits.
 
-## Known limits / not yet implemented
-
-- **Windows compilation and FL Studio runtime testing are still required.** See `docs/VALIDATION.md` for the actual checks run here; do not confuse Linux compilation with a verified Windows plugin.
-- No embedded Reddit browser/analysis, source separation, polyphonic transcription, YouTube ripping, sampler/pack indexing or direct companion-to-plugin transfer.
-- No native sample import, time stretching, audio-loop rendering, reverb/delay or production-grade synth patches. Basic native sound differs from the earlier browser app.
-- No live MIDI output routing to other plugins: this instrument consumes MIDI and generates audio. Use exported MIDI files for other FL instruments.
-- Notes use 16th-note starts/lengths, four bars of 4/4, maximum 256 notes and 48 synth voices. Editing is not scale-snapped; "minor context" describes the generator, not a restriction on your edits. The V chord in the After hours preset uses the raised minor-key leading tone intentionally.
-- Density changes apply on regeneration. Generate all parts replaces manual edits; save pattern JSON first if you want to keep them.
-- Input MIDI supports note-on/off and all-notes-off; sustain pedal, pitch bend and full MIDI expression are not implemented.
-- Host-clock playback starting in the middle of a held chord does not reconstruct notes that began earlier; start on a bar boundary for the first test.
-- Preview stops when its editor closes. With Follow FL transport enabled, host-driven playback continues while the host plays. Stopping preview does not stop FL's transport; stop FL or uncheck Follow FL transport too.
-- Native/browser interfaces have different audio and save-dialog implementations. Browser local storage is separate from host project state.
-- No installer, code signing, Windows binary, DAW compatibility certification or crash recovery is provided.
-
-## Project map
+## Project layout
 
 ```text
-Spark.code-workspace       VS Code workspace
-CMakeLists.txt              JUCE 9.0.6 / VST3 / Standalone / core tests
-Source/SparkEngine.h         Fixed-capacity synthesis/sequencing core
-Source/PluginProcessor.*    Audio/MIDI/host state and queues
-Source/PluginEditor.*       WebView resource provider + restricted native bridge
-ui/src/App.jsx              React screens and piano roll
-ui/src/bridge.mjs           Native event protocol + browser preview fallback
-ui/src/music.mjs            Seeded generation and browser MIDI writer
-ui/packaged/index.html      Built single-file React resource (included)
-scripts/                    Windows build/development helpers
-companion/                  Previous Python sample-analysis helper
+Source/                  C++ instrument, audio engine and embedded WebView bridge
+ui/src/                  React interface, generation logic and browser fallback
+ui/packaged/index.html   Built single-file interface embedded by JUCE
+ui/tests/                Frontend tests
+companion/               Separate Python sample/download/analysis helper
+scripts/                 Windows setup, preview and build scripts
+tests/                   Framework-independent C++ engine test
+docs/                    Setup, build and validation documentation
+CMakeLists.txt           Native build configuration
+Spark.code-workspace     VS Code workspace
 ```
 
-The native WebView only navigates to its embedded resource root. It has no general URL opener, command runner, file-read endpoint or arbitrary native function access. Native commands are fixed: state, parameters, audition, preview, panic, save MIDI, and open the fixed local companion URL. Do not relax that navigation policy to browse Reddit inside the privileged WebView; keep third-party content separate.
+## Known limitations
 
-## Licensing and dependencies
+- Experimental software; Windows host/runtime checks are still in progress.
+- Basic synth sound, not a production-grade sample library or full sampler.
+- Four bars of 4/4, 16th-note timing, up to 256 pattern notes and 48 synth voices.
+- Generated notes are editable without scale snapping.
+- Generate all parts replaces manual edits; save pattern JSON to keep an idea.
+- No live MIDI-output routing to other instruments; use MIDI-file export.
+- Host playback started mid-note does not reconstruct notes that began earlier.
+- Browser audio and native audio are different implementations; Tone is not modeled by the browser fallback.
+- Native preview stops when its editor closes; host-driven playback can continue while the host plays.
+- Reddit can block anonymous requests; direct share/checkout pages may need manual handling.
+- No embedded song-analysis screens, source separation, source-quality stereo chopping, automatic pack extraction or YouTube URL downloader.
+- No installer, code signing or DAW compatibility certification.
 
-This project does not grant rights to JUCE, Microsoft SDKs, sample packs or songs. JUCE 9.0.6 is fetched separately; choose a suitable **commercial JUCE licence or comply with its AGPLv3 option** before building/distributing. The SDK/runtime, VST3 SDK and npm libraries have their own terms. See `THIRD_PARTY.md`. Do not assume this source ZIP is a licence to ship a closed-source commercial plugin with JUCE for free.
+## Roadmap
 
-## Next milestone
+- [ ] Confirm standalone and FL Studio editor/audio behavior on Windows.
+- [ ] Verify transport, automation, MIDI export and host project recall.
+- [ ] Move the companion's sample-library and analysis screens into React.
+- [ ] Connect local analysis through a restricted native bridge.
+- [ ] Add native sample import and source-quality stereo chopping.
+- [ ] Improve sound design, sample organization and analysis accuracy.
 
-After the plugin loads on your Windows PC, move the sample-library and analysis screens into React, connect a restricted local analysis service through the native layer, then add source-quality stereo sampling. First verify the shell/audio/recall in your actual FL version.
+## Security and responsible use
+
+The native WebView is restricted to the embedded interface. Do not expose its privileged bridge to arbitrary websites. The Python helper is intended for local use, not public internet hosting.
+
+Do not commit `.env` files, credentials, personal recordings, downloaded packs or private library data. Build outputs, dependencies and local library data should remain outside version control.
+
+Downloading or transcribing a recording does not grant sample clearance. Check the creator's licence and any recording/composition permissions before distributing music or samples.
+
+## Licensing and acknowledgements
+
+JUCE is downloaded separately and requires an appropriate **commercial licence or compliance with its AGPLv3 option**. Microsoft WebView2, the VST3 SDK, React and other dependencies have their own terms. See [THIRD_PARTY.md](THIRD_PARTY.md).
+
+This README does not grant a licence for the original project code. A project licence should be selected before public distribution; do not assume third-party notices cover the entire repository.
+
+SPARK is a working name. Trademark/name clearance has not been established. This project is not affiliated with Image-Line, Microsoft, Reddit or YouTube.
