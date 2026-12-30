@@ -30,6 +30,8 @@ public:
     bool setUiState(const juce::var&);
     static spark::Pattern parsePattern(const juce::var&);
     void audition(int pitch,float velocity);
+    void setPreset(int id) { engine.setPreset(id); presetId.store(id); }
+    int preset() const { return presetId.load(); }
     void setPreview(bool on) { preview.store(on); }
     bool isPreviewing() const { return preview.load(); }
     void requestPanic() { panicPending.store(true); preview.store(false); }
@@ -50,6 +52,7 @@ private:
     std::array<Tap,32> taps{};
     std::atomic<double> localTempo{140};
     std::atomic<bool> followHost{true},preview{false},panicPending{false};
+    std::atomic<int> presetId{0};
     double sampleRate=44100,previewPpq=0;
     bool previewWasOn=false;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SparkProcessor)

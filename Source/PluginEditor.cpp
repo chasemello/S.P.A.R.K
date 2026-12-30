@@ -43,9 +43,14 @@ void SparkEditor::reply(int id,const juce::var& value,bool ok){if(browser)browse
 void SparkEditor::request(const juce::var& message){
     const auto id=int(message.getProperty("id",0));const auto method=message.getProperty("method",{}).toString();const auto payload=message.getProperty("payload",{});
     if(method=="getState"){
-        reply(id,object({{"pattern",processor.getUiState()},{"gain",processor.parameters.getRawParameterValue("gain")->load()},{"tone",processor.parameters.getRawParameterValue("tone")->load()},{"engine","JUCE native audio"}}));
+        reply(id,object({{"pattern",processor.getUiState()},{"sound",processor.preset()},{"gain",processor.parameters.getRawParameterValue("gain")->load()},{"tone",processor.parameters.getRawParameterValue("tone")->load()},{"engine","JUCE native audio"}}));
     }else if(method=="setPattern"){
         const bool ok=processor.setUiState(payload);reply(id,ok?juce::var(true):juce::var("Pattern queue busy or invalid pattern; try again."),ok);
+    }else if(method=="setSound"){
+        const auto id=int(payload.getProperty("id",0));
+        processor.setPreset(id);
+        juce::var ui=processor.getUiState();ui.setProperty("sound",id,nullptr);processor.setUiState(ui);
+        reply(id,true);
     }else if(method=="setParameter"){
         const auto name=payload.getProperty("name",{}).toString();
         const auto value=float(payload.getProperty("value",0.));
@@ -65,7 +70,7 @@ void SparkEditor::request(const juce::var& message){
     }else reply(id,"Unknown native command",false);
 }
 void SparkEditor::timerCallback(){
-    if(browser&&processor.stateRestored.exchange(false))browser->emitEventIfBrowserIsVisible("sparkRestore",object({{"pattern",processor.getUiState()},{"gain",processor.parameters.getRawParameterValue("gain")->load()},{"tone",processor.parameters.getRawParameterValue("tone")->load()}}));
+    if(browser&&processor.stateRestored.exchange(false))browser->emitEventIfBrowserIsVisible("sparkRestore",object({{"pattern",processor.getUiState()},{"sound",processor.preset()},{"gain",processor.parameters.getRawParameterValue("gain")->load()},{"tone",processor.parameters.getRawParameterValue("tone")->load()}}));
     if(browser)browser->emitEventIfBrowserIsVisible("sparkTransport",object({
         {"step",processor.visibleStep.load()},{"peak",processor.peak.load()},{"hostBpm",processor.hostTempo.load()},
         {"hostPlaying",processor.hostPlaying.load()},{"preview",processor.isPreviewing()},

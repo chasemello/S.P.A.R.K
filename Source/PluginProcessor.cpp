@@ -41,6 +41,7 @@ bool SparkProcessor::setUiState(const juce::var& state){
     const double value=double(state.getProperty("bpm",140));
     localTempo.store(std::isfinite(value)?juce::jlimit(40.,240.,value):140.);
     followHost.store(bool(state.getProperty("followHost",true)));
+    if(state.hasProperty("sound"))engine.setPreset(int(state.getProperty("sound",0)));
     return true;
 }
 void SparkProcessor::audition(int pitch,float velocity){
